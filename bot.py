@@ -1,12 +1,20 @@
 from flask import Flask
 from threading import Thread
+import os
+import discord
+from discord.ext import commands
+
 app = Flask(__name__)
+
 @app.route('/')
 def home():
     return "Bot is alive!"
-Thread(target=lambda: app.run(host="0.0.0.0", port=10000), daemon=True).start()import os
-import discord
-from discord.ext import commands
+
+def run_flask():
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
+
+Thread(target=run_flask, daemon=True).start()
 
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 
