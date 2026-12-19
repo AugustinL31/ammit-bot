@@ -14,7 +14,9 @@ def home():
 def run_flask():
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
 
-Thread(target=run_flask, daemon=True).start()import discord
+Thread(target=run_flask, 
+daemon=True).start()
+import discord
 from discord import app_commands
 from discord.ext import commands
 
