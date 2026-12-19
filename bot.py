@@ -59,4 +59,5 @@ async def zayavka(interaction: discord.Interaction, ник: str, боев: int, 
     embed.add_field(name="От", value=interaction.user.mention, inline=False)
     channel = interaction.client.get_channel(800474453698936912)
     await channel.send(embed=embed)
-    await interaction.response.send_message("Заявка отправлена ✅ Админы скоро посмотрят!", ephemeral=True)bot.run(DISCORD_TOKEN)
+    await interaction.response.send_message("Заявка отправлена ✅ Админы скоро посмотрят!", ephemeral=True)
+    bot.run(DISCORD_TOKEN)
