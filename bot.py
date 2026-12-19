@@ -30,7 +30,8 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 async def on_ready():
     print(f"Бот {bot.user} запущен")
     try:
-        synced = await bot.tree.sync() print(f"Синхронизировано {len(synced)} слеш-команд")
+        synced = await bot.tree.sync() 
+        print(f"Синхронизировано {len(synced)} слеш-команд")
     except Exception as e:
         print(f"Ошибка синхронизации: {e}")
 
