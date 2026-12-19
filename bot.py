@@ -57,5 +57,35 @@ async def zayavka(interaction: discord.Interaction, nick: str, boev: int, procen
     channel = interaction.client.get_channel(800474453698936912)
     await channel.send(embed=embed)
     await interaction.response.send_message("Заявка отправлена ✅ Админы скоро посмотрят!", ephemeral=True)
+class ZayavkaModal(discord.ui.Modal, title="Заявка в клан"):
+    nick = discord.ui.TextInput(label="Твой ник в игре", placeholder="Например: AMMIT_Pro")
+    boev = discord.ui.TextInput(label="Сколько у тебя боев", placeholder="Например: 5000")
+    procent = discord.ui.TextInput(label="Процент побед", placeholder="Например: 58")
+    uron = discord.ui.TextInput(label="Средний урон", placeholder="Например: 1200")
 
+    async def on_submit(self, interaction: discord.Interaction):
+        embed = discord.Embed(title="📋 Новая заявка в клан", color=0x00ff00)
+        embed.add_field(name="Ник", value=self.nick.value, inline=False)
+        embed.add_field(name="Боёв", value=self.boev.value, inline=True)
+        embed.add_field(name="Процент побед", value=f"{self.procent.value}%", inline=True)
+        embed.add_field(name="Средний урон", value=self.uron.value, inline=True)
+        embed.add_field(name="От", value=interaction.user.mention, inline=False)
+        channel = interaction.client.get_channel(800474453698936912)
+        await channel.send(embed=embed)
+        await interaction.response.send_message("Заявка отправлена ✅ Админы скоро посмотрят!", ephemeral=True)
+
+class ZayavkaView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    @discord.ui.button(label="📋 Подать заявку", style=discord.ButtonStyle.green, custom_id="zayavka_btn")
+    async def zayavka_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.send_modal(ZayavkaModal())
+
+@bot.tree.command(name="setup_zayavka", description="Создать сообщение с кнопкой заявки")
+async def setup_zayavka(interaction: discord.Interaction):
+    embed = discord.Embed(title="Хочешь в клан AMMIT?", description="Нажми кнопку ниже и заполни заявку!\nАдмины посмотрят её как можно скорее.", color=0x2b2d31)
+    await interaction.channel.send(embed=embed, view=ZayavkaView())
+    await interaction.response.send_message("Готово ✅ Кнопка создана!", ephemeral=True)
+    
 bot.run(DISCORD_TOKEN)
