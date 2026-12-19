@@ -1,21 +1,6 @@
 from flask import Flask
 from threading import Thread
 import os
-from flask import Flask
-from threading import Thread
-import os
-
-app = Flask(__name__)
-
-@app.route('/')
-def home():
-    return "Bot is alive!"
-
-def run_flask():
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
-
-Thread(target=run_flask, 
-daemon=True).start()
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -27,8 +12,7 @@ def home():
     return "Bot is alive!"
 
 def run_flask():
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
 
 Thread(target=run_flask, daemon=True).start()
 
@@ -40,23 +24,23 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 @bot.event
 async def on_ready():
-    print(f"Бот {bot.user} запущен")
+    print(f"Бот {bot.user} запущен!")
     try:
-        synced = await bot.tree.sync() 
+        synced = await bot.tree.sync()
         print(f"Синхронизировано {len(synced)} слеш-команд")
     except Exception as e:
         print(f"Ошибка синхронизации: {e}")
 
-@bot.tree.command(name="пинг", description="Проверить, жив ли бот")
+@bot.tree.command(name="ping", description="Проверить, жив ли бот")
 async def ping(interaction: discord.Interaction):
     await interaction.response.send_message("Понг! 🏓 Бот в сети!")
 
-@bot.tree.command(name="помощь", description="Список команд")
+@bot.tree.command(name="help", description="Помощь по боту")
 async def help_cmd(interaction: discord.Interaction):
-    text = "**Команды AMMIT Bot:**\n`/пинг` - проверить бота\n`/помощь` - этот список\n`/инфо` - инфо о сервере"
+    text = "**Команды AMMIT Bot:**\n/ping - проверить бота\n/help - этот список\n/info - информация о сервере\n/zayavka - подать заявку в клан"
     await interaction.response.send_message(text)
 
-@bot.tree.command(name="инфо", description="Информация о сервере")
+@bot.tree.command(name="info", description="Информация о сервере")
 async def info(interaction: discord.Interaction):
     guild = interaction.guild
     await interaction.response.send_message(f"Сервер: **{guild.name}**\nУчастников: **{guild.member_count}**")
@@ -73,5 +57,5 @@ async def zayavka(interaction: discord.Interaction, nick: str, boev: int, procen
     channel = interaction.client.get_channel(800474453698936912)
     await channel.send(embed=embed)
     await interaction.response.send_message("Заявка отправлена ✅ Админы скоро посмотрят!", ephemeral=True)
-    
-    bot.run(DISCORD_TOKEN)
+
+bot.run(DISCORD_TOKEN)
