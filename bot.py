@@ -72,11 +72,11 @@ class AdminView(discord.ui.View):
             return
         guild = interaction.guild
         member = guild.get_member(self.user_id)
-if not member:
-    try:
-        member = await guild.fetch_member(self.user_id)
-    except:
-        member = None
+        if not member:
+                try:
+                        member = await guild.fetch_member(self.user_id)
+            except:
+                    member = None
         role = guild.get_role(ROLE_ID)
         if member and role:
             await member.add_roles(role)
