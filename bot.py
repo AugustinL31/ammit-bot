@@ -57,6 +57,51 @@ async def zayavka(interaction: discord.Interaction, nick: str, boev: int, procen
     channel = interaction.client.get_channel(800474453698936912)
     await channel.send(embed=embed)
     await interaction.response.send_message("Заявка отправлена ✅ Админы скоро посмотрят!", ephemeral=True)
+ROLE_ID = 1022531082316431412
+
+class AdminView(discord.ui.View):
+    def __init__(self, user_id):
+        super().__init__(timeout=None)
+        self.user_id = user_id
+
+    @discord.ui.button(label="✅ Принять", style=discord.ButtonStyle.green, custom_id="accept_btn")
+    async def accept_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if not interaction.user.guild_permissions.manage_roles:
+            await interaction.response.send_message("Только для админов!", ephemeral=True)
+            return
+        guild = interaction.guild
+        member = guild.get_member(self.user_id)
+        role = guild.get_role(ROLE_ID)
+        if member and role:
+            await member.add_roles(role)
+            try:
+                await member.send("🎉 Добро пожаловать в клан **AMMIT**! Заявка принята, роль выдана!")
+            except:
+                pass
+            await interaction.response.send_message(f"✅ {member.mention} принят, роль выдана!", ephemeral=True)
+            button.disabled = True
+            self.children[1].disabled = True
+            await interaction.message.edit(view=self)
+        else:
+            await interaction.response.send_message("Не нашёл человека или роль! Проверь, что бот выше роли в списке.", ephemeral=True)
+
+    @discord.ui.button(label="❌ Отклонить", style=discord.ButtonStyle.red, custom_id="reject_btn")
+    async def reject_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if not interaction.user.guild_permissions.manage_roles:
+            await interaction.response.send_message("Только для админов!", ephemeral=True)
+            return
+        guild = interaction.guild
+        member = guild.get_member(self.user_id)
+        if member:
+            try:
+                await member.send("К сожалению, твоя заявка в клан **AMMIT** пока отклонена. Попробуй позже!")
+            except:
+                pass
+        await interaction.response.send_message("❌ Заявка отклонена.", ephemeral=True)
+        button.disabled = True
+        self.children[0].disabled = True
+        await interaction.message.edit(view=self)
+
 class ZayavkaModal(discord.ui.Modal, title="Заявка в клан"):
     nick = discord.ui.TextInput(label="Твой ник в игре", placeholder="Например: AMMIT_Pro")
     boev = discord.ui.TextInput(label="Сколько у тебя боев", placeholder="Например: 5000")
@@ -71,7 +116,7 @@ class ZayavkaModal(discord.ui.Modal, title="Заявка в клан"):
         embed.add_field(name="Средний урон", value=self.uron.value, inline=True)
         embed.add_field(name="От", value=interaction.user.mention, inline=False)
         channel = interaction.client.get_channel(800474453698936912)
-        await channel.send(embed=embed)
+        await channel.send(embed=embed, view=AdminView(interaction.user.id))
         await interaction.response.send_message("Заявка отправлена ✅ Админы скоро посмотрят!", ephemeral=True)
 
 class ZayavkaView(discord.ui.View):
