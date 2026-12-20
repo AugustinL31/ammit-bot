@@ -19,6 +19,7 @@ Thread(target=run_flask, daemon=True).start()
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 
 intents = discord.Intents.default()
+intents.members = True
 intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
@@ -71,6 +72,11 @@ class AdminView(discord.ui.View):
             return
         guild = interaction.guild
         member = guild.get_member(self.user_id)
+if not member:
+    try:
+        member = await guild.fetch_member(self.user_id)
+    except:
+        member = None
         role = guild.get_role(ROLE_ID)
         if member and role:
             await member.add_roles(role)
